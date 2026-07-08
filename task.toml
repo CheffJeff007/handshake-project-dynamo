@@ -1,0 +1,37 @@
+artifacts = [
+  "/app/output/train_features.csv",
+  "/app/output/valid_features.csv",
+  "/app/output/test_features.csv",
+  "/app/output/dataset_manifest.json"
+]
+
+[task]
+name = "dynamo/temporal-feature-pipeline"
+description = "Repair a silent training-data regression in a temporal feature pipeline and emit deterministic split artifacts."
+
+[metadata]
+category = "model_training_and_ml_infrastructure"
+subcategory = "data_loading_and_training_pipelines"
+task_objective = ["debug", "transform", "generate"]
+artifact_type = ["structured_data", "generated_output_artifact"]
+expert_time_estimate_hours = 4.0
+model_tested = "GPT-5.4"
+agent_tested = "Terminus-2"
+difficulty_explanation = "The pipeline runs cleanly but silently leaks future information through label availability, event-window boundaries, retry duplicates, latest-state account joins, and categorical encoders fit on all splits. The obvious output looks plausible but fails exact dataset checks."
+solution_explanation = "Normalize all timestamps to UTC, filter rows by split and label availability, deduplicate events by earliest ingested retry, compute as-of bounded rolling features, join slowly-changing metadata by as-of time, fit tier encoding only on training rows, and write deterministic CSV/manifest artifacts."
+verification_explanation = "The verifier checks unmodified inputs, exact CSV schemas and rows, excluded leakage rows, exact categorical vocabulary, split counts, and manifest semantics."
+
+[verifier]
+timeout_sec = 120.0
+
+[agent]
+timeout_sec = 600.0
+
+[environment]
+build_timeout_sec = 600.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+gpus = 0
+allow_internet = false
+mcp_servers = []

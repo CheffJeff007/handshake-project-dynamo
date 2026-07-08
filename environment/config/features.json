@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "timestamp_output_format": "iso8601_utc_milliseconds_z",
+  "row_sort": ["account_id", "as_of_timestamp"],
+  "dedupe_event_key": "event_id",
+  "dedupe_keep": "earliest_ingested_at",
+  "event_window_boundaries": "include_lower_exclude_as_of",
+  "categorical_encoder": {
+    "field": "current_tier",
+    "fit_on": "train_rows_after_label_availability_filter",
+    "unknown_code": 0,
+    "known_codes_start_at": 1,
+    "ordering": "lexicographic"
+  },
+  "feature_columns": [
+    "current_tier",
+    "tier_code",
+    "event_count_7d",
+    "support_count_14d",
+    "purchase_amount_30d"
+  ]
+}
